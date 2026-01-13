@@ -5,7 +5,8 @@ import { City } from '../model/city.model';
   providedIn: 'root',
 })
 export class CityStore {
-  private cities = signal<City[]>([]);
+  private readonly cities = signal<City[]>([]);
+  public allCities = this.cities.asReadonly();
 
   addAll(cities: City[]) {
     this.cities.set(cities);

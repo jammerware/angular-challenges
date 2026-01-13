@@ -1,7 +1,9 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { FakeHttpService } from '../../data-access/fake-http.service';
+import {
+  FakeHttpService,
+  randTeacher,
+} from '../../data-access/fake-http.service';
 import { TeacherStore } from '../../data-access/teacher.store';
-import { CardType } from '../../model/card.model';
 import { CardComponent } from '../../ui/card/card.component';
 
 @Component({
@@ -9,8 +11,17 @@ import { CardComponent } from '../../ui/card/card.component';
   template: `
     <app-card
       [list]="teachers()"
-      [type]="cardType"
-      customClass="bg-light-red"></app-card>
+      (addClicked)="handleAdd()"
+      (deleteClicked)="handleDelete($event)"
+      [itemTemplate]="teacherListItemTemplate"
+      customClass="bg-light-red">
+      <img src="assets/img/teacher.png" width="200" height="200" />
+    </app-card>
+
+    <ng-template #teacherListItemTemplate let-teacher>
+      {{ teacher.firstName }}
+      ({{ teacher.subject }})
+    </ng-template>
   `,
   styles: [
     `
@@ -26,9 +37,16 @@ export class TeacherCardComponent implements OnInit {
   private store = inject(TeacherStore);
 
   teachers = this.store.teachers;
-  cardType = CardType.TEACHER;
 
   ngOnInit(): void {
     this.http.fetchTeachers$.subscribe((t) => this.store.addAll(t));
+  }
+
+  protected handleAdd() {
+    this.store.addOne(randTeacher());
+  }
+
+  protected handleDelete(id: number) {
+    this.store.deleteOne(id);
   }
 }
